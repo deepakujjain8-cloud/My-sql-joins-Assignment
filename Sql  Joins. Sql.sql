@@ -1,0 +1,159 @@
+
+CREATE DATABASE customers_table ;
+USE customers_table;
+
+CREATE TABLE Customers (
+    CustomerID INT PRIMARY KEY,
+    CustomerName VARCHAR(50),
+    City VARCHAR(50)
+);
+
+INSERT INTO Customers VALUES
+(1, 'John Smith', 'New York'),
+(2, 'Mary Johnson', 'Chicago'),
+(3, 'Peter Adams', 'Los Angeles'),
+(4, 'Nancy Miller', 'Houston'),
+(5, 'Robert White', 'Miami');
+
+SELECT * FROM Customers;
+
+-- Table 2 
+USE customers_table ;
+
+CREATE TABLE Orders (
+    OrderID INT PRIMARY KEY,
+    CustomerID INT,
+    OrderDate DATE,
+    Amount INT
+);
+
+INSERT INTO Orders VALUES
+(101, 1, '2024-10-01', 250),
+(102, 2, '2024-10-05', 300),
+(103, 1, '2024-10-07', 150),
+(104, 3, '2024-10-10', 450),
+(105, 6, '2024-10-12', 400);
+
+SELECT * FROM Orders;
+
+--- Table 3 
+
+USE customers_table;
+
+CREATE TABLE Payments (
+    PaymentID VARCHAR(10) PRIMARY KEY,
+    CustomerID INT,
+    PaymentDate DATE,
+    Amount INT
+);
+
+INSERT INTO Payments VALUES
+('P001', 1, '2024-10-02', 250),
+('P002', 2, '2024-10-06', 300),
+('P003', 3, '2024-10-11', 450),
+('P004', 4, '2024-10-15', 200);
+
+SELECT * FROM Payments;
+
+-- Table 4
+USE customers_table;
+
+CREATE TABLE Employees (
+    EmployeeID INT PRIMARY KEY,
+    EmployeeName VARCHAR(50),
+    ManagerID INT
+);
+
+INSERT INTO Employees VALUES
+(1, 'Alex Green', NULL),
+(2, 'Brian Lee', 1),
+(3, 'Carol Ray', 1),
+(4, 'David Kim', 2),
+(5, 'Eva Smith', 2);
+
+SELECT * FROM Employees; 
+
+-- Q1. Question 1. Retrieve all customers who have placed at least one order. ?
+-- Ans 
+SELECT DISTINCT Customers.CustomerID, Customers.CustomerName, Customers.City
+FROM Customers
+INNER JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID;
+
+
+-- Question 2. Retrieve all customers and their orders, including customers who have not placed any orders.
+-- Asn 
+SELECT Customers.CustomerID, Customers.CustomerName, Customers.City,
+Orders.OrderID, Orders.OrderDate, Orders.Amount
+FROM Customers
+LEFT JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID;
+
+-- Question 3. Retrieve all orders and their corresponding customers, including orders placed by unknown customers. ?
+-- Ans 
+SELECT Orders.OrderID, Orders.CustomerID, Orders.OrderDate, Orders.Amount,
+Customers.CustomerName, Customers.City
+FROM Customers
+RIGHT JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID;
+
+-- Question 4. Display all customers and orders, whether matched or not.
+-- Ans 
+SELECT Customers.CustomerID, Customers.CustomerName, Customers.City,
+Orders.OrderID, Orders.OrderDate, Orders.Amount
+FROM Customers
+LEFT JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID
+
+UNION
+
+SELECT Customers.CustomerID, Customers.CustomerName, Customers.City,
+Orders.OrderID, Orders.OrderDate, Orders.Amount
+FROM Customers
+RIGHT JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID;
+
+-- Question 5. Find customers who have not placed any orders. ?
+-- Ans 
+SELECT Customers.CustomerID, Customers.CustomerName, Customers.City
+FROM Customers
+LEFT JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID
+WHERE Orders.OrderID IS NULL;
+
+-- Question 6. Retrieve customers who made payments but did not place any orders.
+-- Ans 
+SELECT DISTINCT Customers.CustomerID, Customers.CustomerName, Customers.City
+FROM Customers
+INNER JOIN Payments
+ON Customers.CustomerID = Payments.CustomerID
+LEFT JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID
+WHERE Orders.OrderID IS NULL;
+
+-- Question 7. Generate a list of all possible combinations between Customers and Orders. ?
+-- Ans 
+SELECT Customers.CustomerID, Customers.CustomerName,
+Orders.OrderID, Orders.OrderDate, Orders.Amount
+FROM Customers
+CROSS JOIN Orders;
+
+-- Question 8. Show all customers along with order and payment amounts in one table. ?
+-- Ans 
+SELECT Customers.CustomerID, Customers.CustomerName,
+Orders.OrderID, Orders.Amount AS OrderAmount,
+Payments.PaymentID, Payments.Amount AS PaymentAmount
+FROM Customers
+LEFT JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID
+LEFT JOIN Payments
+ON Customers.CustomerID = Payments.CustomerID;
+
+-- Question 9. Retrieve all customers who have both placed orders and made payments.
+-- Ans 
+SELECT DISTINCT Customers.CustomerID, Customers.CustomerName, Customers.City
+FROM Customers
+INNER JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID
+INNER JOIN Payments
+ON Customers.CustomerID = Payments.CustomerID;
